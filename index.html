@@ -1,0 +1,673 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>IconART - Full Screen Exclusiva</title>
+    
+    <!-- Carga de Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Carga de fuentes personalizadas para los títulos temáticos -->
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400..900;1,400..900&family=Cinzel:wght@400..900;1,400..900&family=Bangers&family=UnifrakturMaguntia&family=Montserrat:wght@400;700;900&family=Cormorant+Garamond:ital,wght@0,300..700;1,300..700&family=Parisienne&family=Oswald:wght@200..700&family=Lora:ital,wght@0,400..700&display=swap');
+    </style>
+    
+    <style>
+        /* ========================================================== */
+        /* ESTILOS GLOBALES Y CONFIGURACIÓN EXCLUSIVA (100vh) */
+        /* ========================================================== */
+        :root {
+            --color-rey: #0A0A2A; /* Azul Oscuro Profundo */
+            --color-dorado: #FFD700;
+            --color-perla: #F0F0F0;
+        }
+
+        /* Deshabilitar el scroll de la página para forzar la vista de una sola sección */
+        html, body {
+            overflow: hidden; /* ¡La clave para que no se vea el contenido inferior! */
+            height: 100%;
+            margin: 0;
+        }
+
+        body {
+            background-color: var(--color-rey);
+            color: var(--color-perla);
+            font-family: 'Playfair Display', serif;
+            padding-top: 64px; /* Espacio para la barra de navegación fija */
+        }
+        
+        /* La clave: Cada sección ocupa el 100% de la ventana visible y se posiciona absoluta */
+        .full-screen-section {
+            width: 100%;
+            height: calc(100vh - 64px); /* Altura total menos la navegación */
+            position: absolute;
+            top: 64px;
+            left: 0;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            padding: 40px 20px;
+            opacity: 0; /* Por defecto, oculto */
+            visibility: hidden;
+            transition: opacity 0.6s ease-in-out, visibility 0.6s ease-in-out;
+            overflow-y: auto; /* Permite scroll dentro de la sección si el contenido es largo */
+        }
+
+        .full-screen-section.active {
+            opacity: 1;
+            visibility: visible;
+        }
+        
+        /* ========================================================== */
+        /* NAVEGACIÓN Y ESTILOS TEMÁTICOS */
+        /* ========================================================== */
+        .navbar {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            z-index: 50;
+            background-color: rgba(0, 0, 0, 0.85);
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.7);
+            padding: 0.5rem 0;
+        }
+        
+        .site-title {
+            font-family: 'Cinzel', serif;
+            color: var(--color-dorado);
+            text-shadow: 0 0 8px rgba(255, 215, 0, 0.5);
+            transition: all 0.3s ease;
+        }
+
+        .nav-link {
+            transition: all 0.3s ease;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            font-size: 0.875rem;
+            padding: 8px 12px;
+            border-radius: 0.375rem;
+            cursor: pointer; /* Indica que es interactivo */
+        }
+
+        .nav-link:hover, .nav-link.active {
+            background-color: var(--color-dorado);
+            color: var(--color-rey);
+            font-weight: 700;
+            box-shadow: 0 0 10px var(--color-dorado);
+        }
+        
+        /* Contenido de la sección con scroll si es necesario */
+        .art-section-content {
+            max-width: 1200px;
+            width: 100%;
+            margin: auto 0; /* Centrado vertical dentro del flex container */
+        }
+
+        .art-section h2 {
+            text-align: center;
+            margin-bottom: 2rem;
+            text-transform: uppercase;
+            font-weight: 900;
+        }
+
+        /* Estilo general para los contenedores de texto, usando Montserrat */
+        .art-section .text-content div,
+        .art-section .text-content p {
+            font-family: 'Montserrat', sans-serif;
+            font-weight: 400;
+        }
+
+        .art-image {
+            width: 100%;
+            height: auto;
+            border-radius: 1rem;
+            box-shadow: 0 15px 30px rgba(0,0,0,0.7);
+            transition: transform 0.5s ease;
+        }
+        .art-image:hover {
+            transform: scale(1.03) rotateZ(-1deg);
+        }
+
+        /* --- INICIO --- */
+        #inicio {
+            background-color: var(--color-rey);
+            background-image: radial-gradient(circle at 50% 100%, #1a1a5b, #00001A);
+        }
+        .hero-message {
+            font-family: 'Playfair Display', serif;
+            font-size: clamp(1.5rem, 4vw, 2.5rem);
+            color: var(--color-perla);
+            text-shadow: 0 0 10px rgba(255, 255, 255, 0.3);
+        }
+
+        /* --- GÓTICO --- */
+        #gotico {
+            background-color: #1a0033;
+            background-image: linear-gradient(180deg, #310062 0%, #1a0033 100%);
+        }
+        #gotico h2 {
+            font-family: 'UnifrakturMaguntia', cursive;
+            color: #d1b3ff;
+            text-shadow: 5px 5px 0px #8b0000, -3px -3px 0px #000; 
+            font-size: clamp(3rem, 7vw, 5rem);
+        }
+        #gotico .text-content p {
+            background-color: rgba(50, 0, 0, 0.7);
+            color: #F0F0F0;
+            padding: 1.25rem;
+            border-radius: 0.75rem;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.3);
+        }
+
+        /* --- ABSTRACTO --- */
+        @keyframes gradient-shift {
+            0% { background-position: 0% 0%; }
+            100% { background-position: 100% 100%; }
+        }
+        #abstracto {
+            background-image: linear-gradient(135deg, #FF6B00 0%, #3f6eb7 50%, #FFD700 100%);
+            background-size: 300% 300%;
+            animation: gradient-shift 10s ease infinite alternate;
+        }
+        #abstracto h2 {
+            font-family: 'Montserrat', sans-serif;
+            color: #0000FF;
+            text-shadow: 3px 3px 0px #FFFF00;
+            letter-spacing: 8px;
+        }
+        /* El texto ahora tiene un contenedor sólido para legibilidad */
+        #abstracto .text-card {
+            background-color: rgba(0, 0, 0, 0.85);
+            color: #F0F0F0;
+            border: 2px solid #3f6eb7;
+            padding: 1.5rem;
+            border-radius: 0.75rem;
+            box-shadow: 0 0 20px rgba(0, 0, 0, 0.5);
+        }
+
+        /* --- ARTE POP --- */
+        #arte-pop {
+            background-image: radial-gradient(circle at top left, #FF416C 0%, #FFC371 100%);
+        }
+        #arte-pop h2 {
+            font-family: 'Bangers', cursive;
+            color: #FFFF00;
+            text-shadow: 6px 6px 0px #0000FF, -3px -3px 0px #FF0000; 
+            font-size: clamp(3.5rem, 8vw, 6rem);
+            line-height: 1;
+        }
+        #arte-pop .text-content p {
+             background-color: rgba(0,0,255,0.8); 
+             color: #FFFFFF;
+             padding: 1.25rem;
+             border-radius: 0.75rem;
+             box-shadow: 0 5px 15px rgba(0, 0, 0, 0.3);
+        }
+
+        /* --- IMPRESIONISMO --- */
+        #impresionismo {
+            background-image: url('https://images.unsplash.com/photo-1542382601-cfbe38883582?q=80&w=2940&auto=format&fit=cover&ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D'); 
+            background-size: cover;
+            background-attachment: fixed;
+        }
+        #impresionismo h2 {
+            font-family: 'Lora', serif;
+            color: #FF8C00;
+            font-style: italic;
+            text-shadow: 1px 1px 5px rgba(255, 255, 255, 0.8);
+            background-color: rgba(255, 255, 255, 0.5);
+            padding: 0.5rem 1rem;
+            border-radius: 0.5rem;
+        }
+        #impresionismo .text-content p {
+            background-color: rgba(255,255,255,0.95);
+            color: #444;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.3);
+            padding: 1.25rem;
+            border-radius: 0.75rem;
+        }
+
+        /* --- SURREALISMO --- */
+        #surrealismo {
+            background-color: #335577;
+            background-image: linear-gradient(180deg, #1A2B3D 0%, #335577 100%);
+        }
+        #surrealismo h2 {
+            font-family: 'Cormorant Garamond', serif;
+            color: #B3E0FF;
+            font-size: clamp(2.5rem, 6vw, 4rem);
+            letter-spacing: 5px;
+            text-shadow: 0 0 15px rgba(255, 255, 255, 0.5);
+        }
+        #surrealismo .text-content p {
+            background-color: rgba(0,0,0,0.6);
+            color: #E0F2F7;
+            padding: 1.25rem;
+            border-radius: 0.75rem;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.3);
+        }
+
+        /* --- EXPRESIONISMO --- */
+        #expresionismo {
+            background-color: #111111;
+            background-image: linear-gradient(135deg, #333 0%, #111 100%);
+        }
+        #expresionismo h2 {
+            font-family: 'Oswald', sans-serif;
+            color: #FF0000;
+            font-weight: 900;
+            letter-spacing: 12px;
+            text-shadow: 0 0 20px rgba(255, 0, 0, 0.8), 0 0 5px #FFFFFF;
+        }
+        #expresionismo .text-content p {
+            background-color: rgba(0,0,0,0.8);
+            color: #FFECB3;
+            padding: 1.25rem;
+            border-radius: 0.75rem;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.3);
+        }
+
+        /* --- ROCOCÓ --- */
+        #rococo {
+            background-color: #fffaf0; 
+            background-image: url('https://img.freepik.com/premium-photo/rococo-style-pattern_1037562-4363.jpg?w=1380');
+            background-size: cover;
+            background-attachment: fixed;
+        }
+        #rococo h2 {
+            font-family: 'Parisienne', cursive;
+            color: #FF69B4;
+            font-size: clamp(3.5rem, 8vw, 5.5rem);
+            text-shadow: 1px 1px 3px rgba(255, 255, 255, 1);
+        }
+        #rococo .text-content p {
+            background-color: rgba(255,255,255,0.9);
+            color: #5d4037;
+            padding: 1.25rem;
+            border-radius: 0.75rem;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.3);
+        }
+        
+        /* --- MUSEOS --- */
+        #museos-monumentos {
+            background-color: #00001a;
+            background-image: linear-gradient(180deg, #000030 0%, #00001a 100%);
+        }
+        #museos-monumentos h2 {
+            font-family: 'Cinzel', serif;
+            color: var(--color-dorado);
+            text-shadow: 0 0 10px rgba(255,215,0,0.5);
+        }
+
+        /* Responsive fixes */
+        @media (max-width: 768px) {
+            .flex-row-reverse, .flex-row {
+                flex-direction: column !important;
+            }
+            .full-screen-section {
+                /* Asegurar que el padding y la altura siguen siendo manejables */
+                height: calc(100vh - 56px); 
+                top: 56px;
+                padding-top: 1rem;
+                padding-bottom: 1rem;
+            }
+            body {
+                padding-top: 56px;
+            }
+            .navbar {
+                padding: 0.25rem 0;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Navegación Fija -->
+    <nav class="navbar">
+        <div class="max-w-7xl mx-auto flex flex-wrap justify-center space-x-2 md:space-x-4">
+            <!-- Los enlaces ahora tienen data-section para JS -->
+            <a data-section="inicio" class="site-title text-2xl font-bold p-2 transition duration-300 nav-link active">IconART</a>
+            <a data-section="gotico" class="text-white nav-link hover:text-white">Gótico</a>
+            <a data-section="abstracto" class="text-white nav-link hover:text-white">Abstracto</a>
+            <a data-section="arte-pop" class="text-white nav-link hover:text-white">Arte Pop</a>
+            <a data-section="impresionismo" class="text-white nav-link hover:text-white">Impresionismo</a>
+            <a data-section="surrealismo" class="text-white nav-link hover:text-white">Surrealismo</a>
+            <a data-section="expresionismo" class="text-white nav-link hover:text-white">Expresionismo</a>
+            <a data-section="rococo" class="text-white nav-link hover:text-white">Rococó</a>
+            <a data-section="museos-monumentos" class="text-white nav-link hover:text-white">Visítanos</a>
+        </div>
+    </nav>
+    
+    <!-- Sección de Inicio (Home) - Debe tener la clase 'active' por defecto -->
+    <section id="inicio" class="hero-section full-screen-section active">
+        <h1 class="site-title text-7xl md:text-9xl font-extrabold mb-10 tracking-widest">IconART</h1>
+
+        <p class="hero-message font-normal italic px-4 text-center">
+            Una exploración inmersiva a las corrientes que definieron el curso del arte mundial.
+        </p>
+
+        <div class="mt-10 text-center relative z-20">
+            <p class="text-lg text-gray-400 mb-2 font-normal">Presentado por el equipo de:</p>
+            <!-- LISTA DE INTEGRANTES ACTUALIZADA -->
+            <ul class="artist-name text-yellow-300 font-bold space-y-1">
+                <li>Aidee Yareny Martínez Trejo</li>
+                <li>Galvan Flores Perla Abigail</li>
+                <li>Dorantes Lira Alison</li>
+                <li>Alisson Sarahi Serapio Delgado</li>
+                <li>Yitzel Verónica Reyes Molina</li>
+            </ul>
+        </div>
+        
+        <!-- Botón para ir a la siguiente sección (Gótico) -->
+        <button data-section="gotico" class="nav-link text-white absolute bottom-10 animate-bounce text-5xl hover:text-dorado transition duration-300 z-20">
+            &darr;
+        </button>
+    </section>
+
+    <!-- Sección Gótico - INFORMACIÓN AMPLIADA -->
+    <section id="gotico" class="art-section full-screen-section">
+        <div class="art-section-content">
+            <h2 class="text-6xl md:text-8xl">Arte Gótico</h2>
+            
+            <div class="flex flex-col md:flex-row-reverse items-center gap-8 mt-10">
+                <div class="md:w-1/2 p-4">
+                    <!-- IMAGEN GÓTICA ACTUALIZADA -->
+                    <img src="https://i.pinimg.com/736x/d6/02/ed/d602ed8244b7ac50969738ab66d77675.jpg" onerror="this.onerror=null;this.src='https://placehold.co/600x400/310062/D1B3FF?text=Arte+Gótico';" alt="Obra Gótica" class="art-image border-4 border-gray-700">
+                    <p class="text-center italic mt-4 text-gray-300 text-sm font-serif">El arte de la luz divina y la verticalidad. Auage: Siglos XII al XV.</p>
+                </div>
+                
+                <div class="md:w-1/2 p-4 text-content">
+                    <p class="mb-4 bg-gray-800/70 text-base">
+                        El Arte Gótico floreció en Europa (iniciando en Francia) desde el siglo XII, siendo un movimiento profundamente ligado a la fe y al poder de la Iglesia. Se caracteriza por su énfasis en la **verticalidad**, la **luz mística** y el desarrollo de nuevas técnicas arquitectónicas que permitieron elevar los templos a alturas sin precedentes. La escultura se vuelve más expresiva y humanizada.
+                    </p>
+                    <h3 class="text-xl font-bold text-yellow-300 mt-6 mb-2">Elementos Clave</h3>
+                    <ul class="list-disc list-inside ml-6 text-gray-200 text-base space-y-1">
+                        <li>**Arquitectura:** Bóvedas de crucería ojivales, contrafuertes volantes y arcos apuntados (ojivales).</li>
+                        <li>**Luminosidad:** La luz entra a través de enormes vitrales de colores y rosetones, simbolizando la presencia de Dios.</li>
+                        <li>**Pintura:** Se desarrolla la pintura sobre tabla y se abandona el fresco, destacando el uso de pan de oro y fondos muy detallados.</li>
+                    </ul>
+                    <h3 class="text-xl font-bold text-yellow-300 mt-6 mb-2">Artistas Notables</h3>
+                    <ul class="list-disc list-inside ml-6 text-gray-200 text-base font-bold">
+                        <li>**Arquitectura:** Los maestros canteros de las Catedrales de Chartres y Notre Dame.</li>
+                        <li>**Pintura:** Giotto (transición al Renacimiento), Simone Martini.</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Sección Abstracto - INFORMACIÓN AMPLIADA (MEJOR VISIBILIDAD) -->
+    <section id="abstracto" class="art-section full-screen-section">
+        <div class="art-section-content">
+            <h2 class="text-6xl md:text-8xl">Arte Abstracto</h2>
+            
+            <div class="flex flex-col md:flex-row items-center gap-8 mt-10">
+                <div class="md:w-1/2 p-4 text-content">
+                    <div class="text-card">
+                        <p class="mb-4 text-base font-serif">
+                            Nacido a principios del siglo XX, el Arte Abstracto rompe definitivamente con la representación del mundo visible. Se centra en la exploración pura de la **forma**, el **color** y la **línea** como elementos con valor propio, buscando expresar emociones o ideas sin recurrir a la figuración.
+                        </p>
+                        <h3 class="text-xl font-bold text-yellow-300 mt-6 mb-2">Características Clave</h3>
+                        <ul class="list-disc list-inside ml-6 text-gray-200 text-base space-y-1">
+                            <li>**Autonomía:** El color y la forma no imitan, sino que son el tema central.</li>
+                            <li>**Tipos:** Abstracto Lírico (emocional) vs. Abstracto Geométrico (racional).</li>
+                            <li>**Énfasis:** La composición, el ritmo y la estructura interna de la obra.</li>
+                        </ul>
+                        <h3 class="text-xl font-bold text-yellow-300 mt-6 mb-2">Artistas Notables</h3>
+                        <ul class="list-disc list-inside ml-6 text-gray-200 text-base font-bold">
+                            <li>**Wassily Kandinsky:** Considerado el pionero de la abstracción lírica.</li>
+                            <li>**Piet Mondrian:** Fundador del Neoplasticismo (abstracción geométrica).</li>
+                            <li>**Kazimir Malévich:** Fundador del Suprematismo (formas geométricas puras).</li>
+                        </ul>
+                    </div>
+                </div>
+                <div class="md:w-1/2 p-4">
+                    <!-- IMAGEN ABSTRACTA ACTUALIZADA -->
+                     <img src="https://i.pinimg.com/736x/3a/db/46/3adb463648e2d86c0a10629573c7f4a0.jpg" onerror="this.onerror=null;this.src='https://placehold.co/600x400/3f6eb7/FFD700?text=Arte+Abstracto';" alt="Obra Abstracta" class="art-image border-4 border-white">
+                     <p class="text-center italic mt-4 text-gray-900 font-bold bg-white/70 rounded p-1 text-sm">El lenguaje de lo esencial. Auage: Inicios del siglo XX.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Sección Arte Pop - INFORMACIÓN AMPLIADA -->
+    <section id="arte-pop" class="art-section full-screen-section">
+        <div class="art-section-content">
+            <h2 class="text-6xl md:text-9xl">Arte Pop</h2>
+            
+            <div class="flex flex-col md:flex-row-reverse items-center gap-8 mt-10">
+                <div class="md:w-1/2 p-4">
+                    <!-- IMAGEN ARTE POP ACTUALIZADA -->
+                     <img src="https://i.pinimg.com/736x/bb/1b/58/bb1b58b7c201dcdc99b8e253a1dcdd4d.jpg" onerror="this.onerror=null;this.src='https://placehold.co/600x400/FF416C/FFFF00?text=Arte+Pop';" alt="Obra Pop Art" class="art-image border-8 border-yellow-400">
+                    <p class="text-center italic mt-4 text-gray-900 font-bold bg-white/70 rounded p-1 text-sm">Celebración de lo cotidiano y lo masivo. Auage: Décadas de 1950 y 1960.</p>
+                </div>
+                
+                <div class="md:w-1/2 p-4 text-content">
+                    <p class="mb-4 text-base">
+                        El Arte Pop (Pop Art) surge en Reino Unido y EE. UU. en los años 50 como una reacción contra el Expresionismo Abstracto, celebrando la **cultura de masas**, la publicidad, los cómics y los objetos cotidianos con ironía. Desafía las nociones de "alta cultura" al usar lo popular como tema artístico.
+                    </p>
+                    <h3 class="text-xl font-bold text-red-500 mt-6 mb-2">Técnicas y Temas</h3>
+                    <ul class="list-disc list-inside ml-6 text-gray-200 text-base space-y-1">
+                        <li>**Replicación:** Uso de serigrafía para producción rápida y en serie.</li>
+                        <li>**Paleta:** Colores planos, primarios, vibrantes y saturados (tipo cómic).</li>
+                        <li>**Iconografía:** Productos de consumo (Coca-Cola, latas de sopa), celebridades (Marilyn Monroe) y anuncios.</li>
+                    </ul>
+                    <h3 class="text-xl font-bold text-red-500 mt-6 mb-2">Artistas Notables</h3>
+                    <ul class="list-disc list-inside ml-6 text-gray-200 text-base font-bold">
+                        <li>**Andy Warhol:** El maestro de la serigrafía y la repetición. Obra clave: *Latas de sopa Campbell*.</li>
+                        <li>**Roy Lichtenstein:** Conocido por imitar la técnica de los puntos Benday de los cómics. Obra clave: *Whaam!*.</li>
+                        <li>**Richard Hamilton:** Precursor del Pop Art. Obra clave: *¿Qué es lo que hace que los hogares de hoy sean tan diferentes, tan atractivos?*.</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </section>
+    
+    <!-- Sección Impresionismo - INFORMACIÓN AMPLIADA -->
+    <section id="impresionismo" class="art-section full-screen-section">
+        <div class="art-section-content">
+            <h2 class="text-6xl md:text-8xl">Impresionismo</h2>
+            
+            <div class="flex flex-col md:flex-row items-center gap-8 mt-10">
+                <div class="md:w-1/2 p-4 text-content">
+                    <p class="mb-4 text-base">
+                        Movimiento francés surgido en la década de 1860 que busca capturar la **impresión visual inmediata** de la luz y el color en un instante fugaz. Rompieron con las reglas académicas, pintando al aire libre (*Plein Air*) para registrar los efectos cambiantes de la atmósfera.
+                    </p>
+                    <h3 class="text-xl font-bold text-indigo-700 mt-6 mb-2">Características Principales</h3>
+                    <ul class="list-disc list-inside ml-6 text-gray-700 text-base space-y-1">
+                        <li>**Pincelada:** Suelta, visible y rápida, dejando la mezcla de colores al ojo del espectador.</li>
+                        <li>**Luz y Color:** Se evita el uso de negro y se aplican colores puros, enfocándose en la luz natural.</li>
+                        <li>**Temas:** Paisajes, retratos casuales, escenas de la vida urbana moderna y el ocio.</li>
+                    </ul>
+                    <h3 class="text-xl font-bold text-indigo-700 mt-6 mb-2">Artistas Notables</h3>
+                    <ul class="list-disc list-inside ml-6 text-gray-700 text-base font-bold">
+                        <li>**Claude Monet:** El pintor de la luz y el cambio. Obra clave: *Impresión, sol naciente* (que da nombre al movimiento), la serie de *Nenúfares*.</li>
+                        <li>**Pierre-Auguste Renoir:** Famoso por sus escenas de la vida social y sus figuras femeninas. Obra clave: *Baile en el Moulin de la Galette*.</li>
+                        <li>**Edgar Degas:** Enfoque en el movimiento, especialmente las bailarinas.</li>
+                    </ul>
+                </div>
+                <div class="md:w-1/2 p-4">
+                    <!-- IMAGEN IMPRESIONISTA ACTUALIZADA -->
+                     <img src="https://i.pinimg.com/736x/ac/57/5a/ac575a7a92f3a42be3040ef1aa03d717.jpg" onerror="this.onerror=null;this.src='https://placehold.co/600x400/A0BFFF/FF8C00?text=Impresionismo';" alt="Obra Impresionista" class="art-image border-4 border-blue-400">
+                     <p class="text-center italic mt-4 text-gray-900 font-bold bg-white/70 rounded p-1 text-sm">Capturando el instante luminoso. Auage: 1860-1886.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Sección Surrealismo - INFORMACIÓN AMPLIADA -->
+    <section id="surrealismo" class="art-section full-screen-section">
+        <div class="art-section-content">
+            <h2 class="text-6xl md:text-8xl">Surrealismo</h2>
+            
+            <div class="flex flex-col md:flex-row-reverse items-center gap-8 mt-10">
+                <div class="md:w-1/2 p-4">
+                    <!-- IMAGEN SURREALISTA ACTUALIZADA -->
+                     <img src="https://i.pinimg.com/736x/ab/ac/cb/abaccba41689373e5040a88c1245b6ed.jpg" onerror="this.onerror=null;this.src='https://placehold.co/600x400/335577/B3E0FF?text=Surrealismo';" alt="Obra Surrealista" class="art-image border-4 border-orange-500">
+                    <p class="text-center italic mt-4 text-gray-300 text-sm font-serif">La exploración del subconsciente y el mundo onírico. Auage: Desde 1920.</p>
+                </div>
+                
+                <div class="md:w-1/2 p-4 text-content">
+                    <p class="mb-4 text-base">
+                        El Surrealismo, fundado por André Breton en París en 1924, busca liberar el potencial creativo del **inconsciente** y el mundo de los sueños, influenciado por las teorías de Sigmund Freud. Se enfoca en representar la "superrealidad", una síntesis entre el sueño y la vigilia, lo racional y lo irracional.
+                    </p>
+                    <h3 class="text-xl font-bold text-pink-400 mt-6 mb-2">Técnicas y Conceptos</h3>
+                    <ul class="list-disc list-inside ml-6 text-gray-200 text-base space-y-1">
+                        <li>**Automatismo:** Creación de arte sin control consciente.</li>
+                        <li>**Objeto Encontrado:** Uso de objetos cotidianos descontextualizados para generar extrañeza.</li>
+                        <li>**Figuración Onírica:** Representación detallada (casi fotográfica) de escenas ilógicas o imposibles.</li>
+                    </ul>
+                    <h3 class="text-xl font-bold text-pink-400 mt-6 mb-2">Artistas Notables</h3>
+                    <ul class="list-disc list-inside ml-6 text-gray-200 text-base font-bold">
+                        <li>**Salvador Dalí:** Famoso por su técnica figurativa y sus paisajes desolados. Obra clave: *La persistencia de la memoria* (relojes derretidos).</li>
+                        <li>**René Magritte:** Maestro de la ambigüedad visual y el juego con el lenguaje. Obra clave: *La traición de las imágenes* ("Ceci n'est pas une pipe").</li>
+                        <li>**Joan Miró:** Orientado hacia el automatismo y la abstracción poética.</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Sección Expresionismo - INFORMACIÓN AMPLIADA -->
+    <section id="expresionismo" class="art-section full-screen-section">
+        <div class="art-section-content">
+            <h2 class="text-6xl md:text-8xl">Expresionismo</h2>
+            
+            <div class="flex flex-col md:flex-row items-center gap-8 mt-10">
+                <div class="md:w-1/2 p-4 text-content">
+                    <p class="mb-4 text-base">
+                        Este movimiento alemán del siglo XX distorsiona la realidad de forma violenta para expresar los **sentimientos subjetivos** y la visión interior del artista. Surge como respuesta a la ansiedad y crisis de la sociedad moderna, priorizando la emoción sobre la objetividad.
+                    </p>
+                    <h3 class="text-xl font-bold text-yellow-500 mt-6 mb-2">Lenguaje Visual</h3>
+                    <ul class="list-disc list-inside ml-6 text-gray-300 text-base space-y-1">
+                        <li>**Color:** Violento, simbólico, y choca por su contraste; no describe, sino que expresa.</li>
+                        <li>**Forma:** Figuras deformadas, angulares y líneas duras.</li>
+                        <li>**Temas:** La soledad, la crítica social, la angustia y el miedo existencial.</li>
+                    </ul>
+                    <h3 class="text-xl font-bold text-yellow-500 mt-6 mb-2">Artistas Notables</h3>
+                    <ul class="list-disc list-inside ml-6 text-gray-300 text-base font-bold">
+                        <li>**Edvard Munch:** Precursor fundamental. Obra clave: *El Grito*.</li>
+                        <li>**Ernst Ludwig Kirchner:** Lideró el grupo *Die Brücke* (El Puente).</li>
+                        <li>**Wassily Kandinsky y Franz Marc:** Parte del grupo *Der Blaue Reiter* (El Jinete Azul), con un enfoque en la abstracción lírica.</li>
+                    </ul>
+                </div>
+                <div class="md:w-1/2 p-4">
+                    <!-- IMAGEN EXPRESIONISTA ACTUALIZADA -->
+                     <img src="https://i.pinimg.com/736x/8c/25/ba/8c25ba201e5dc680da46930ca61150ff.jpg" onerror="this.onerror=null;this.src='https://placehold.co/600x400/333333/FF0000?text=Expresionismo';" alt="Obra Expresionista" class="art-image border-8 border-red-600">
+                     <p class="text-center italic mt-4 text-gray-900 font-bold bg-white/70 rounded p-1 text-sm">La distorsión al servicio de la emoción. Auage: 1905-1925.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+    
+    <!-- Sección Rococó - INFORMACIÓN AMPLIADA -->
+    <section id="rococo" class="art-section full-screen-section">
+        <div class="art-section-content">
+            <h2 class="text-6xl md:text-9xl">Rococó</h2>
+            
+            <div class="flex flex-col md:flex-row-reverse items-center gap-8 mt-10">
+                <div class="md:w-1/2 p-4">
+                    <!-- IMAGEN ROCOCÓ ACTUALIZADA -->
+                     <img src="https://i.pinimg.com/736x/e7/35/ac/e735ac199ff2a961dda14f5d08786c00.jpg" onerror="this.onerror=null;this.src='https://placehold.co/600x400/FFF0F0/FF69B4?text=Rococó';" alt="Obra Rococó" class="art-image border-4 border-pink-400">
+                    <p class="text-center italic mt-4 text-pink-600 font-bold bg-white/70 rounded p-1 text-sm">El arte de la frivolidad y la gracia aristocrática. Auage: Principios del siglo XVIII.</p>
+                </div>
+                
+                <div class="md:w-1/2 p-4 text-content">
+                    <p class="mb-4 text-base">
+                        El Rococó (siglo XVIII) surge en Francia como la reacción elegante y ligera al dramatismo del Barroco. Se enfoca en la **gracia**, la **alegría**, la **vida íntima** y la frivolidad de la corte aristocrática, siendo un arte de interiores y decoración.
+                    </p>
+                    <h3 class="text-xl font-bold text-purple-600 mt-6 mb-2">Estética y Temas</h3>
+                    <ul class="list-disc list-inside ml-6 text-gray-700 text-base space-y-1">
+                        <li>**Paleta:** Uso predominante de colores pastel (rosas, celestes, cremas) y gran luminosidad.</li>
+                        <li>**Decoración:** Asimetría, líneas curvas, el motivo de la *rocalla* (conchas marinas y formas vegetales).</li>
+                        <li>**Temas:** Fiestas galantes (*fêtes galantes*), escenas mitológicas amorosas y retratos íntimos.</li>
+                    </ul>
+                    <h3 class="text-xl font-bold text-purple-600 mt-6 mb-2">Artistas Notables</h3>
+                    <ul class="list-disc list-inside ml-6 text-gray-700 text-base font-bold">
+                        <li>**Jean-Honoré Fragonard:** Famoso por sus escenas de ocio y amor. Obra clave: *El Columpio*.</li>
+                        <li>**Antoine Watteau:** Creador del género de la *fête galante*.</li>
+                        <li>**François Boucher:** Pintor favorito de Madame de Pompadour (la amante del rey Luis XV).</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Sección Museos y Monumentos en México -->
+    <section id="museos-monumentos" class="full-screen-section py-20">
+        <div class="art-section-content">
+            <h2 class="text-center text-5xl">Museos y Monumentos en México</h2>
+            <p class="text-center text-xl mb-12 text-gray-400 font-serif">Lugares clave para conectar con estas corrientes artísticas.</p>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+                
+                <!-- Tarjetas de Museo con Diseño Pulido -->
+                <div class="p-6 rounded-xl shadow-2xl bg-gray-900/70 border-b-4 border-yellow-500 hover:bg-gray-800 transition">
+                    <h3 class="mb-3 text-xl font-bold text-yellow-300">Catedral Metropolitana de la CDMX</h3>
+                    <p class="text-sm italic mb-4 text-gray-400">Arquitectura (Gótico, Barroco, Neoclásico).</p>
+                    <a href="https://es.wikipedia.org/wiki/Catedral_Metropolitana_de_la_Ciudad_de_M%C3%A9xico" target="_blank" class="text-yellow-400 hover:text-white transition duration-300 font-medium">Ver información &rarr;</a>
+                </div>
+
+                <div class="p-6 rounded-xl shadow-2xl bg-gray-900/70 border-b-4 border-yellow-500 hover:bg-gray-800 transition">
+                    <h3 class="mb-3 text-xl font-bold text-yellow-300">Museo de Arte Moderno (MAM)</h3>
+                    <p class="text-sm italic mb-4 text-gray-400">Abstracto, Expresionista y Surrealista.</p>
+                    <a href="https://mam.inba.gob.mx/" target="_blank" class="text-yellow-400 hover:text-white transition duration-300 font-medium">Ver sitio oficial &rarr;</a>
+                </div>
+
+                <div class="p-6 rounded-xl shadow-2xl bg-gray-900/70 border-b-4 border-yellow-500 hover:bg-gray-800 transition">
+                    <h3 class="mb-3 text-xl font-bold text-yellow-300">Museo Soumaya</h3>
+                    <p class="text-sm italic mb-4 text-gray-400">Surrealismo (Dalí) y Arte del Siglo XX.</p>
+                    <a href="https://www.museosoumaya.org/" target="_blank" class="text-yellow-400 hover:text-white transition duration-300 font-medium">Ver sitio oficial &rarr;</a>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <script>
+        // Función para mostrar solo la sección activa y actualizar la navegación
+        function showSection(sectionId) {
+            // 1. Ocultar todas las secciones
+            document.querySelectorAll('.full-screen-section').forEach(section => {
+                section.classList.remove('active');
+            });
+
+            // 2. Mostrar solo la sección deseada
+            const targetSection = document.getElementById(sectionId);
+            if (targetSection) {
+                targetSection.classList.add('active');
+            }
+
+            // 3. Actualizar el estado 'active' en la barra de navegación
+            document.querySelectorAll('.nav-link').forEach(link => {
+                link.classList.remove('active');
+                const linkSection = link.getAttribute('data-section');
+                
+                // Si el enlace tiene el atributo data-section y coincide con el ID de la sección, actívalo
+                if (linkSection === sectionId) {
+                    link.classList.add('active');
+                } 
+                // Asegurar que el título del sitio esté activo si se está en 'inicio'
+                else if (link.classList.contains('site-title') && sectionId === 'inicio') {
+                    link.classList.add('active');
+                }
+            });
+        }
+
+        // Inicialización: Asegurar que solo la sección de inicio es visible al cargar
+        document.addEventListener('DOMContentLoaded', () => {
+            showSection('inicio');
+            
+            // 4. Agregar listeners a todos los enlaces de navegación y botones de la sección
+            document.querySelectorAll('[data-section]').forEach(link => {
+                link.addEventListener('click', (event) => {
+                    event.preventDefault(); // Evitar la navegación por anclaje (scroll)
+                    const sectionId = link.getAttribute('data-section');
+                    showSection(sectionId);
+                });
+            });
+        });
+    </script>
+</body>
+</html>
